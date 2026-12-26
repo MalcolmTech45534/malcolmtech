@@ -1,8 +1,8 @@
-﻿ using Microsoft.EntityFrameworkCore;
-using ShineCityCleaners.Components;
-using ShineCityCleaners.Data;
-using ShineCityCleaners.Models;
-using ShineCityCleaners.Services;
+ using Microsoft.EntityFrameworkCore;
+using MalcolmCityCleaners.Components;
+using MalcolmCityCleaners.Data;
+using MalcolmCityCleaners.Models;
+using MalcolmCityCleaners.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +18,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
-builder.Services.AddSingleton<ShineCityCleaners.Services.BookingService>();
+builder.Services.AddSingleton<MalcolmCityCleaners.Services.BookingService>();
 
 var app = builder.Build();
 

@@ -1,6 +1,6 @@
-ï»¿ @page "/"
+ @page "/"
 @rendermode InteractiveServer
-@using ShineCityCleaners.Services
+@using MalcolmCityCleaners.Services
 @inject BookingService BookingService
 @inject IJSRuntime JS
 @inject NavigationManager Nav
@@ -87,11 +87,11 @@
     <h3>Our Services</h3><p class="sub">Select a service to book - transparent pricing, no hidden charges</p>
     <div class="services">
         <div class="svc" @onclick='()=>SelectService("Home Cleaning")'>
-            <h4>Home Cleaning</h4><p>Houses, apartments, compounds. Regular and deep cleaning by trusted personnel.</p><b>From UGX 80,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book â†’</p></div>
+            <h4>Home Cleaning</h4><p>Houses, apartments, compounds. Regular and deep cleaning by trusted personnel.</p><b>From UGX 80,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book ?</p></div>
         <div class="svc" @onclick='()=>SelectService("Office Cleaning")'>
-            <h4>Office Cleaning</h4><p>Offices, shops, schools. Daily / weekly contracts. Professional and punctual.</p><b>From UGX 150,000 / Month</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book â†’</p></div>
+            <h4>Office Cleaning</h4><p>Offices, shops, schools. Daily / weekly contracts. Professional and punctual.</p><b>From UGX 150,000 / Month</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book ?</p></div>
         <div class="svc" @onclick='()=>SelectService("Deep Cleaning")'>
-            <h4>Deep Cleaning</h4><p>Sofas, carpets, windows, post-construction. Detailed and thorough.</p><b>From UGX 120,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book â†’</p></div>
+            <h4>Deep Cleaning</h4><p>Sofas, carpets, windows, post-construction. Detailed and thorough.</p><b>From UGX 120,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book ?</p></div>
     </div>
 </div>
 
@@ -102,7 +102,7 @@
         @if(booked){
             <div style="background:#DCFCE7; padding:16px; border-radius:8px; text-align:center;"><b>Booking Received, @bookName</b><br/>We will contact you on @bookPhone shortly.<br/>
             <a href="@waLink" target="_blank" style="color:#09643b; font-weight:700;">WhatsApp </a><br/>
-            <a href="@mailLink" style="color:#0F2A5C; font-weight:700;">Send By Email â†’</a></div>
+            <a href="@mailLink" style="color:#0F2A5C; font-weight:700;">Send By Email ?</a></div>
         } else {
             <input placeholder="Your Full Name " @bind="name" />
             <input placeholder="Enter_Number" @bind="phone" />
@@ -140,7 +140,7 @@
 }
 @if (!string.IsNullOrWhiteSpace(mapLink))
 {
-    <a href="@mapLink" target="_blank" style="display:block; font-size:13px; color:#0F2A5C; margin-bottom:12px;">View My Pin on Google Maps â†’</a>
+    <a href="@mapLink" target="_blank" style="display:block; font-size:13px; color:#0F2A5C; margin-bottom:12px;">View My Pin on Google Maps ?</a>
 }
 
 <!-- SERVICE - HIDDEN IN DROPDOWN -->
@@ -166,8 +166,8 @@
 <div class="footer">
     <h3>Malcolm City Cleaners</h3>
     <p>0759041356 &nbsp;|&nbsp; Adventuremujuni@gmail.com &nbsp;|&nbsp; Kampala, Uganda</p>
-    <p>Ntinda â€¢ Kisaasi â€¢ Bukoto â€¢ Najjera â€¢ Naalya â€¢ Kyanja â€¢ Kamwokya â€¢ Kololo</p>
-    <p style="font-size:11px; opacity:.6; letter-spacing:.08em; text-transform:uppercase;">Â© @DateTime.Now.Year MalcolmTech - All Rights Reserved</p>
+    <p>Ntinda • Kisaasi • Bukoto • Najjera • Naalya • Kyanja • Kamwokya • Kololo</p>
+    <p style="font-size:11px; opacity:.6; letter-spacing:.08em; text-transform:uppercase;">© @DateTime.Now.Year MalcolmTech - All Rights Reserved</p>
 </div>
 </div>
 <a class="float-wa" href="https://wa.me/256759041356?text=Hello%20Malcolm%20City%20Cleaners%2C%20I%20want%20to%20book" target="_blank">WhatsApp Us</a>

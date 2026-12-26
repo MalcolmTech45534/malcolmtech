@@ -6,12 +6,12 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "ShineCityCleaners/1.0.0": {
+      "MalcolmCityCleaners/1.0.0": {
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Sqlite": "10.0.0"
         },
         "runtime": {
-          "ShineCityCleaners.dll": {}
+          "MalcolmCityCleaners.dll": {}
         }
       },
       "Microsoft.Data.Sqlite.Core/10.0.0": {
@@ -238,7 +238,7 @@
     }
   },
   "libraries": {
-    "ShineCityCleaners/1.0.0": {
+    "MalcolmCityCleaners/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ShineCityCleaners.Models;
+using Microsoft.EntityFrameworkCore;
+using MalcolmCityCleaners.Models;
 
-namespace ShineCityCleaners.Data;
+namespace MalcolmCityCleaners.Data;
 
 public class AppDbContext : DbContext
 {

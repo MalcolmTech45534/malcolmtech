@@ -539,11 +539,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Adven\\ShineCityCleaners\\ShineCityCleaners.csproj",
-      "projectName": "ShineCityCleaners",
-      "projectPath": "C:\\Users\\Adven\\ShineCityCleaners\\ShineCityCleaners.csproj",
+      "projectUniqueName": "C:\\Users\\Adven\\MalcolmCityCleaners\\MalcolmCityCleaners.csproj",
+      "projectName": "MalcolmCityCleaners",
+      "projectPath": "C:\\Users\\Adven\\MalcolmCityCleaners\\MalcolmCityCleaners.csproj",
       "packagesPath": "C:\\Users\\Adven\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Adven\\ShineCityCleaners\\obj\\",
+      "outputPath": "C:\\Users\\Adven\\MalcolmCityCleaners\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

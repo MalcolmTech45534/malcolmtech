@@ -1,4 +1,4 @@
- namespace ShineCityCleaners.Models;
+ namespace MalcolmCityCleaners.Models;
 
 public enum JobStatus { PickedUp, Washing, Ready, Delivered, Paid }
 

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "pblDzhJ8S6c=",
+  "dgSpecHash": "n9rbBAyGZTM=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Adven\\ShineCityCleaners\\ShineCityCleaners.csproj",
+  "projectFilePath": "C:\\Users\\Adven\\MalcolmCityCleaners\\MalcolmCityCleaners.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Adven\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.13\\microsoft.aspnetcore.app.internal.assets.10.0.13.nupkg.sha512",
     "C:\\Users\\Adven\\.nuget\\packages\\microsoft.data.sqlite.core\\10.0.0\\microsoft.data.sqlite.core.10.0.0.nupkg.sha512",
@@ -23,9 +23,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'SQLitePCLRaw.lib.e_sqlite3' 2.1.11 has a known high severity vulnerability, https://github.com/advisories/GHSA-2m69-gcr7-jv3q",
-      "projectPath": "C:\\Users\\Adven\\ShineCityCleaners\\ShineCityCleaners.csproj",
+      "projectPath": "C:\\Users\\Adven\\MalcolmCityCleaners\\MalcolmCityCleaners.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\Adven\\ShineCityCleaners\\ShineCityCleaners.csproj",
+      "filePath": "C:\\Users\\Adven\\MalcolmCityCleaners\\MalcolmCityCleaners.csproj",
       "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
       "targetGraphs": [
         "net10.0"

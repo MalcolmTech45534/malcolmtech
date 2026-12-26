@@ -1,4 +1,4 @@
-﻿namespace ShineCityCleaners.Models;
+namespace MalcolmCityCleaners.Models;
 public class Employee
 {
     public int Id { get; set; }

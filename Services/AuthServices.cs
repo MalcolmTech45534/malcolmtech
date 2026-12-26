@@ -1,4 +1,4 @@
- namespace ShineCityCleaners.Services;
+ namespace MalcolmCityCleaners.Services;
 
 public class AuthService
 {
