@@ -30,6 +30,34 @@
         .sidebar { display: none !important; }
         .top-row { padding: 10px !important; flex-wrap: wrap !important; }
     }
+    /* FIX NAV - don't wrap BOOK NOW */
+header nav, .nav-links {
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 4px !important;
+}
+header nav a, .nav-links a {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding: 6px 7px !important;
+    letter-spacing: 0px !important;
+}
+
+/* FIX HERO BUTTONS - stack cleanly */
+.hero-buttons, .buttons {
+    flex-direction: column !important;
+    align-items: center !important;
+}
+.hero-buttons a, .hero-buttons button {
+    width: 90% !important;
+    max-width: 320px !important;
+    margin: 0 auto !important;
+}
+
+/* FIX WHATSAPP - hide the floating one on mobile, keep only the hero one */
+.whatsapp-float {
+    display: none !important;
+}
 </style>
 <div style="font-family:Arial; max-width:900px; margin:0 auto; padding:10px;">
     <header style="background:#007bff; color:white; padding:15px; border-radius:8px; text-align:center;">
