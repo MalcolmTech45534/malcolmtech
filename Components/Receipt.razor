@@ -1,0 +1,57 @@
+﻿ @page "/receipt/{Id:int}"
+@using ShineCityCleaners.Models
+@using ShineCityCleaners.Data
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.JSInterop
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject IJSRuntime JS
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+@if (job == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div style="width:300px; font-family:monospace; padding:20px; border:1px dashed #000; background:white;">
+        <h3 style="text-align:center;">MALCOLM CITY CLEANERS</h3>
+        <p style="text-align:center;">Kisasi, Kampala</p>
+        <hr />
+        <p>Receipt No: #@job.Id</p>
+        <p>Date: @job.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+        <p>Customer: @job.CustomerName</p>
+        <p>Phone: @job.Phone</p>
+        <p>Location: @job.PickupLocation</p>
+        <hr />
+        <p>Service: @job.Service</p>
+        @if (job.Service == "Carpet")
+        {
+            <p>Size: @job.Length m x @job.Width m = @job.Area sqm</p>
+        }
+        else
+        {
+            <p>Car: @job.CarType - @job.Plate</p>
+        }
+        <hr />
+        <h3>TOTAL: @job.Amount.ToString("N0") UGX</h3>
+        <p>Status: @job.Status</p>
+        <hr />
+        <p style="text-align:center;">Thank you! We will SMS/WhatsApp when ready.</p>
+    </div>
+    <br />
+    <button @onclick="Print" style="padding:10px 20px; background:#007bff; color:white; border:none; border-radius:5px;">Print Now</button>
+    <a href="/" style="margin-left:10px;">HOME</a>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    Job? job;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = await DbFactory.CreateDbContextAsync();
+        job = await db.Jobs.FindAsync(Id);
+    }
+
+    async Task Print() => await JS.InvokeVoidAsync("window.print");
+}

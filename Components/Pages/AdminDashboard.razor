@@ -1,0 +1,230 @@
+ @page "/admin-dashboard"
+@rendermode InteractiveServer
+@using ShineCityCleaners.Data
+@using ShineCityCleaners.Models
+@using ShineCityCleaners.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject BookingService BookingService
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<style>
+    .dash{font-family:'Segoe UI',Arial,sans-serif; background:#EEF2F7; min-height:100vh; padding:0; color:#1F2937; font-size:14px;}
+    .header{background:#0F2A5C; color:white; padding:18px 28px; display:flex; justify-content:space-between; align-items:center;}
+    .header img{width:48px; height:48px; border-radius:50%; background:white; object-fit:contain;}
+    .header h1{font-size:20px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; margin:0;}
+    .header p{font-size:12px; opacity:0.8; margin:2px 0 0; letter-spacing:0.05em; text-transform:uppercase;}
+    .header button{background:#C9A227; color:#0F2A5C; border:none; padding:9px 18px; border-radius:6px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; font-size:12px; cursor:pointer;}
+    .wrap{padding:22px 28px;}
+    .subtitle{font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#6B7280; font-weight:600; margin-bottom:14px;}
+    details{background:white; border:1px solid #E5E7EB; border-radius:10px; margin-bottom:12px; overflow:hidden;}
+    summary{padding:16px 20px; cursor:pointer; font-weight:700; font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:#0F2A5C; list-style:none; display:flex; justify-content:space-between; align-items:center; border-left:4px solid #C9A227;}
+    summary:hover{ background:#F8FAFC; }
+    summary::-webkit-details-marker{display:none;}
+    summary span{font-size:11px; color:#9CA3AF; font-weight:500; letter-spacing:0; text-transform:none;}
+    .body{padding:0 20px 20px;}
+    .cards{display:flex; gap:12px; flex-wrap:wrap;}
+    .mini{background:#F8FAFC; border:1px solid #E5E7EB; padding:16px; border-radius:10px; flex:1; min-width:140px;}
+    .mini small{font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#6B7280; font-weight:600;}
+    .mini h2{margin:6px 0 0; color:#0F2A5C; font-size:24px; font-weight:800;}
+    .form-box{background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E5E7EB; margin-bottom:14px;}
+    .form-box b{font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#0F2A5C;}
+    input,select{padding:10px 12px; margin:4px; border:1px solid #D1D5DB; border-radius:6px; width:210px; font-family:inherit; font-size:13px;}
+    input:focus,select:focus{outline:none; border-color:#0F2A5C; box-shadow:0 0 0 3px rgba(15,42,92,.12);}
+    button.btn{padding:10px 16px; background:#0F2A5C; color:white; border:none; border-radius:6px; cursor:pointer; margin:4px; font-weight:600; font-size:12px; letter-spacing:0.05em; text-transform:uppercase;}
+    button.btn:hover{ background:#1A3A75; transform: translateY(-1px); }
+    button.green{background:#0F7A4A;} button.del{background:#B91C1C;} button.orange{background:#B45309;} button.gold{background:#C9A227; color:#0F2A5C;}
+    table.excel{width:100%; border-collapse:collapse; font-size:13px; font-family:'Segoe UI',Arial,sans-serif;}
+    table.excel th{background:#0F2A5C; color:white; padding:10px 12px; text-align:left; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; border:1px solid #0F2A5C;}
+    table.excel td{padding:9px 12px; border:1px solid #D1D5DB; background:white;}
+    table.excel tr:nth-child(even) td{background:#F3F4F6;}
+    table.excel tr:hover td{background:#FEF3C7;}
+    table.excel tfoot td{background:#E5E7EB; font-weight:700; border:1px solid #D1D5DB;}
+    @@media print{ .no-print{display:none !important;} }
+</style>
+
+<div class="dash">
+<div class="header no-print">
+    <div style="display:flex; gap:14px; align-items:center;"><img src="/logo.png" /><div><h1>Malcolm City Cleaners</h1><p>Management Portal</p></div></div>
+    <div style="text-align:right;"><p style="margin:0; font-size:12px;">Signed in as: <b>Admin</b></p><p style="margin:2px 0 8px; font-size:11px; opacity:.7;">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</p><button @onclick='()=>Nav.NavigateTo("/admin")'>SIGN OUT</button></div>
+</div>
+
+<div class="wrap">
+<p class="subtitle no-print">Overview - Personnel - Operations - Clients - Reports </p>
+
+<details open>
+    <summary>Operational Overview <span>Click to expand</span></summary>
+    <div class="body"><div class="cards">
+        <div class="mini"><small>Total Personnel</small><h2>@staff.Count</h2></div>
+        <div class="mini"><small>Pending Orders</small><h2>@orders.Count(o=>o.Status=="Pending")</h2></div>
+        <div class="mini"><small>Completed Orders</small><h2>@orders.Count(o=>o.Status=="Paid")</h2></div>
+        <div class="mini"><small>Outstanding Orders</small><h2>@orders.Count(o=>o.Status=="Unpaid")</h2></div>
+        <div class="mini"><small>Total Revenue Collected</small><h2>UGX @orders.Where(o=>o.Status=="Paid").Sum(o=>o.Amount).ToString("N0")</h2></div>
+        <div class="mini"><small>New Booking Requests</small><h2>@BookingService.Bookings.Count</h2></div>
+    </div></div>
+</details>
+
+<details>
+    <summary>Personnel Management(@staff.Count) <span>Click to expand</span></summary>
+    <div class="body">
+        <div class="form-box no-print"><b>Register New Personnel</b><br/>
+            <input placeholder="Full Name" @bind="newName" />
+            <input placeholder="Username" @bind="newUser" />
+            <input placeholder="Password" @bind="newPass" />
+            <select @bind="newRole"><option>Cleaner</option><option>Cashier</option><option>Employee</option><option>Admin</option></select>
+            <button class="btn green" @onclick="AddEmployee">+ Register Personnel</button></div>
+        <table class="excel"><tr><th>Full Name</th><th>Username</th><th>Password</th><th>Role / Designation</th><th class="no-print">Action</th></tr>
+        @foreach(var s in staff){<tr><td>@s.Name</td><td>@s.Username</td><td>@s.Password</td><td>@s.Role.ToUpper()</td><td class="no-print"><button class="btn del" @onclick="()=>DeleteEmployee(s)">Remove</button></td></tr>}</table>
+    </div>
+</details>
+
+<details>
+    <summary>Order Management(@orders.Count) <span>Click to expand</span></summary>
+    <div class="body">
+        <div class="no-print">
+            <input placeholder="Client Name" @bind="oCustomer" />
+            <input placeholder="Telephone" @bind="oPhone" />
+            <input placeholder="Service Required" @bind="oService" />
+            <input type="number" placeholder="Amount (UGX)" @bind="oAmount" />
+            <select @bind="oPay"><option>Cash</option><option>Merchant Pay</option></select>
+            <select @bind="oStatus"><option>Pending</option><option>Paid</option><option>Unpaid</option></select>
+            <select @bind="oEmployee"><option value="">Assign Personnel</option>@foreach(var s in staff.Where(x=>x.Role!="Admin")){<option>@s.Name</option>}</select>
+            <button class="btn green" @onclick="AddOrder">+ Record Order</button><br/>
+            <button class="btn" @onclick='()=>filter="All"'>All Orders</button>
+            <button class="btn orange" @onclick='()=>filter="Pending"'>Pending</button>
+            <button class="btn green" @onclick='()=>filter="Paid"'>Completed</button>
+            <button class="btn del" @onclick='()=>filter="Unpaid"'>Outstanding</button>
+        </div>
+        <table class="excel"><tr><th>Ref</th><th>Client</th><th>Service</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Assigned To</th><th class="no-print">Action</th></tr>
+        @foreach(var o in orders.Where(x=>filter=="All"||x.Status==filter)){
+        <tr><td>#@o.Id</td><td>@o.Customer<br><small>@o.Phone</small></td><td>@o.Service</td><td>UGX @o.Amount.ToString("N0")</td><td>@o.PayMethod.ToUpper()</td><td>@o.Status.ToUpper()</td><td>@o.Employee</td><td class="no-print"><button class="btn green" @onclick='()=>o.Status="Paid"'>Mark Completed</button> <button class="btn gold" @onclick="()=>PrintReceipt(o)">Receipt</button></td></tr>}</table>
+    </div>
+</details>
+
+<details>
+    <summary>Online Booking Requests (@BookingService.Bookings.Count) <span>Click to expand</span></summary>
+    <div class="body">
+        @foreach(var b in BookingService.Bookings){<p><b>@b.Name</b> - @b.Phone - @b.Location - @b.Service - @b.Date.ToString("dd/MM/yyyy") - @b.Notes <button class="btn green no-print" @onclick="()=>ConvertBooking(b)">Convert To Order</button></p>}
+        @if(BookingService.Bookings.Count==0){<p>No new booking requests.</p>}
+    </div>
+</details>
+
+<details>
+    <summary>Client Records And Statement <span>Click to expand</span></summary>
+    <div class="body">
+        <table class="excel"><tr><th>Client Name</th><th>Telephone</th><th>Total Orders</th><th>Amount Settled</th><th>Amount Outstanding</th></tr>
+        @foreach(var g in orders.GroupBy(o=>o.Phone)){<tr><td>@g.First().Customer</td><td>@g.Key</td><td>@g.Count()</td><td>UGX @g.Where(x=>x.Status=="Paid").Sum(x=>x.Amount).ToString("N0")</td><td>UGX @g.Where(x=>x.Status!="Paid").Sum(x=>x.Amount).ToString("N0")</td></tr>}</table>
+        @if(orders.Count==0){<p>No client records available.</p>}
+    </div>
+</details>
+
+<details>
+    <summary>Employee Performance Report<span>Click to expand</span></summary>
+    <div class="body">
+        <div class="no-print" style="margin-bottom:10px;"><button class="btn green" @onclick="ExportExcel">Download Excel (CSV)</button><button class="btn gold" @onclick="DoPrint">Print Report</button></div>
+        <table class="excel"><thead><tr><th>Employee Name</th><th>Designation</th><th>Orders Assigned</th><th>Completed</th><th>Pending</th><th>Revenue Collected (UGX)</th><th>Performance</th></tr></thead>
+        <tbody>
+        @foreach(var s in staff.Where(x=>x.Role!="Admin")){
+            var list = orders.Where(o=>o.Employee==s.Name).ToList();
+            var pct = list.Count==0?0:(list.Count(x=>x.Status=="Paid")*100/list.Count);
+            <tr><td>@s.Name</td><td>@s.Role.ToUpper()</td><td>@list.Count</td><td>@list.Count(x=>x.Status=="Paid")</td><td>@list.Count(x=>x.Status=="Pending")</td><td>@list.Where(x=>x.Status=="Paid").Sum(x=>x.Amount).ToString("N0")</td><td>@pct% @(pct>=80?"Excellent":pct>=50?"Good":"Needs Improvement")</td></tr>
+        }
+        </tbody>
+        <tfoot><tr><td colspan="2">TOTAL</td><td>@orders.Count</td><td>@orders.Count(x=>x.Status=="Paid")</td><td>@orders.Count(x=>x.Status=="Pending")</td><td>@orders.Where(x=>x.Status=="Paid").Sum(x=>x.Amount).ToString("N0")</td><td></td></tr></tfoot></table>
+        <p style="font-size:11px; color:#6B7280;">@DateTime.Now.ToString("dd MMMM yyyy, HH:mm") - Malcolm City Cleaners </p>
+    </div>
+</details>
+
+@if(showReceipt != null){
+<div style="background:white; padding:22px; border-radius:10px; max-width:380px; margin:20px auto; text-align:center; border:1px solid #E5E7EB;">
+    <h2 style="text-transform:uppercase; letter-spacing:.08em; color:#0F2A5C; margin:0;">Malcolm City Cleaners</h2><p style="font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#6B7280;">Official Receipt</p><hr/>
+    <p style="text-align:left; font-size:14px;">Receipt No: <b>#@showReceipt.Id</b><br/>Date: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")<br/>Client: @showReceipt.Customer<br/>Telephone: @showReceipt.Phone<br/>Service: @showReceipt.Service<br/>Payment Method: @showReceipt.PayMethod<br/>Status: @showReceipt.Status<br/>Assigned Personnel: @showReceipt.Employee</p>
+    <h3>Total Amount: UGX @showReceipt.Amount.ToString("N0")</h3><p style="font-size:12px;">Thank you for choosing Malcolm City Cleaners.</p>
+    <button class="btn no-print" @onclick="DoPrint">Print Receipt</button><button class="btn del no-print" @onclick="()=>showReceipt=null">Close</button></div>}
+</div></div>
+
+@code {
+    string filter = "All";
+    List<Staff> staff = new();
+    List<OrderItem> orders = new();
+    OrderItem? showReceipt;
+    string newName = "";
+    string newUser = "";
+    string newPass = "";
+    string newRole = "Cleaner";
+    string oCustomer = "";
+    string oPhone = "";
+    string oService = "";
+    string oPay = "Cash";
+    string oStatus = "Pending";
+    string oEmployee = "";
+    decimal oAmount;
+    int nextId = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        staff = await db.Staffs.ToListAsync();
+    }
+
+    async Task AddEmployee()
+    {
+        if (string.IsNullOrWhiteSpace(newUser)) return;
+        using var db = DbFactory.CreateDbContext();
+        db.Staffs.Add(new Staff { Name = newName, Username = newUser, Password = newPass, Role = newRole });
+        await db.SaveChangesAsync();
+        staff = await db.Staffs.ToListAsync();
+        newName = ""; newUser = ""; newPass = "";
+    }
+
+    async Task DeleteEmployee(Staff s)
+    {
+        using var db = DbFactory.CreateDbContext();
+        db.Staffs.Remove(s);
+        await db.SaveChangesAsync();
+        staff = await db.Staffs.ToListAsync();
+    }
+
+    void AddOrder()
+    {
+        orders.Add(new OrderItem { Id = nextId++, Customer = oCustomer, Phone = oPhone, Service = oService, Amount = oAmount, PayMethod = oPay, Status = oStatus, Employee = oEmployee });
+        oCustomer = ""; oPhone = ""; oService = ""; oAmount = 0;
+    }
+
+    void ConvertBooking(BookingRequest b)
+    {
+        orders.Add(new OrderItem { Id = nextId++, Customer = b.Name, Phone = b.Phone, Service = b.Service, Amount = 0, PayMethod = "Cash", Status = "Pending", Employee = "" });
+    }
+
+    void PrintReceipt(OrderItem o) { showReceipt = o; }
+
+    async Task DoPrint() { await JS.InvokeVoidAsync("window.print"); }
+
+    async Task ExportExcel()
+    {
+        var csv = "EMPLOYEE NAME,DESIGNATION,ORDERS ASSIGNED,COMPLETED,PENDING,REVENUE COLLECTED (UGX),PERFORMANCE\n";
+        foreach (var s in staff.Where(x => x.Role != "Admin"))
+        {
+            var list = orders.Where(o => o.Employee == s.Name).ToList();
+            var pct = list.Count == 0 ? 0 : (list.Count(x => x.Status == "Paid") * 100 / list.Count);
+            csv += s.Name + "," + s.Role + "," + list.Count + "," + list.Count(x => x.Status == "Paid") + "," + list.Count(x => x.Status == "Pending") + "," + list.Where(x => x.Status == "Paid").Sum(x => x.Amount) + "," + pct + "%\n";
+        }
+        var bytes = System.Text.Encoding.UTF8.GetBytes(csv);
+        var base64 = Convert.ToBase64String(bytes);
+        var filename = "Employee_Report_" + DateTime.Now.ToString("yyyyMMdd") + ".csv";
+        await JS.InvokeVoidAsync("downloadCsvFile", filename, base64);
+    }
+
+    class OrderItem
+    {
+        public int Id { get; set; }
+        public string Customer { get; set; } = "";
+        public string Phone { get; set; } = "";
+        public string Service { get; set; } = "";
+        public decimal Amount { get; set; }
+        public string PayMethod { get; set; } = "Cash";
+        public string Status { get; set; } = "Pending";
+        public string Employee { get; set; } = "";
+    }
+}

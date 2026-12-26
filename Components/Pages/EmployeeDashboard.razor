@@ -1,0 +1,56 @@
+@page "/employee-dashboard"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<style>
+    .dash{font-family:Arial; background:#f0fdf4; min-height:100vh; padding:20px;}
+    .card{background:white; padding:18px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px;}
+    input,select{padding:10px; margin:4px; border:1px solid #ddd; border-radius:8px; width:220px;}
+    button.btn{padding:10px 16px; background:#15803d; color:white; border:none; border-radius:8px; cursor:pointer; margin:4px;}
+    button.del{background:#dc2626;}
+    table{width:100%; background:white; border-collapse:collapse; border-radius:12px; overflow:hidden;}
+    th,td{padding:10px; text-align:left; border-bottom:1px solid #eee;}
+    th{background:#15803d; color:white;}
+</style>
+
+<div class="dash">
+<div style="display:flex; justify-content:space-between;"><h1 style="color:#15803d; margin:0;">STAFF</h1><button class="btn" style="background:#dc2626;" @onclick='()=>Nav.NavigateTo("/employee")'>SIGN OUT</button></div>
+<p> Malcolm City Cleaners</p>
+
+<div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <div class="card"><h3>My Tasks Today</h3><h2>@tasks.Count</h2></div>
+    <div class="card"><h3>Done</h3><h2>@tasks.Count(t=>t.Done)</h2></div>
+    <div class="card"><h3>Pending</h3><h2>@tasks.Count(t=>!t.Done)</h2></div>
+</div>
+
+<div class="card">
+    <h3>NEW ORDER</h3>
+    <input placeholder="Customer Name" @bind="cName" />
+    <input placeholder="Customer Phone" @bind="cPhone" />
+    <input placeholder="Service" @bind="cService" />
+    <input type="number" placeholder="Amount UGX" @bind="cAmount" />
+    <select @bind="cPay"><option>Cash</option><option>Merchant Pay</option></select>
+    <button class="btn" @onclick="AddTask">Add Job</button>
+</div>
+
+<h3>My Assigned Jobs</h3>
+<table><tr><th>Customer</th><th>Service</th><th>Amount</th><th>Pay</th><th>Status</th><th></th></tr>
+@foreach(var t in tasks){
+<tr><td>@t.Customer<br><small>@t.Phone</small></td><td>@t.Service</td><td>UGX @t.Amount.ToString("N0")</td><td>@t.Pay</td><td>@(t.Done ? "Done ✅" : "Pending")</td>
+<td><button class="btn" @onclick="()=>t.Done=!t.Done">@(t.Done ? "Undo" : "Mark Done")</button>
+<button class="btn del" @onclick="()=>tasks.Remove(t)">Delete</button></td></tr>}</table>
+
+@if(tasks.Count==0){<p style="color:#666; margin-top:12px;">No jobs yet. Add your first job above.</p>}
+</div>
+
+@code {
+    List<Job> tasks = new();
+    string cName="", cPhone="", cService="", cPay="Cash";
+    decimal cAmount;
+    void AddTask(){
+        if(string.IsNullOrWhiteSpace(cName)) return;
+        tasks.Add(new Job{ Customer=cName, Phone=cPhone, Service=cService, Amount=cAmount, Pay=cPay });
+        cName=cPhone=cService=""; cAmount=0;
+    }
+    class Job{ public string Customer{get;set;}=""; public string Phone{get;set;}=""; public string Service{get;set;}=""; public decimal Amount{get;set;} public string Pay{get;set;}="Cash"; public bool Done{get;set;} }
+}

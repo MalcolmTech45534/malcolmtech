@@ -1,0 +1,240 @@
+﻿ @page "/"
+@rendermode InteractiveServer
+@using ShineCityCleaners.Services
+@inject BookingService BookingService
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<style>
+    *{ transition: all 0.35s ease; }
+    body{ margin:0; }
+    .page{font-family:'Segoe UI',Arial,sans-serif; background:#EEF2F7; color:#1F2937;}
+    /* TOP BAR */
+    .topbar{background:#0F2A5C; color:white; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; box-shadow:0 4px 15px rgba(0,0,0,.2);}
+    .topbar .logo{display:flex; gap:12px; align-items:center;}
+    .topbar img{width:46px; height:46px; border-radius:50%; background:white; object-fit:contain;}
+    .topbar img:hover{ transform: scale(1.1) rotate(3deg); }
+    .topbar h1{font-size:16px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin:0;}
+    .topbar p{font-size:10px; letter-spacing:.08em; text-transform:uppercase; opacity:.8; margin:0;}
+    .topbar a{color:white; text-decoration:none; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:9px 14px; border-radius:6px;}
+    .topbar a:hover{ background:rgba(255,255,255,.15); transform: translateY(-2px); }
+    .topbar a.gold{background:#C9A227; color:#0F2A5C;}
+    .topbar a.gold:hover{ background:#E5C04A; }
+    /* OFFER */
+    .offer{background:#C9A227; color:#0F2A5C; text-align:center; padding:11px; font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; animation: pulse 2.5s infinite;}
+    @@keyframes pulse{ 0%{opacity:1;} 50%{opacity:.85;} 100%{opacity:1;} }
+    /* HERO SLIDER - SMOOTH SLIDES */
+    .hero{position:relative; overflow:hidden; background:#0F2A5C; color:white; text-align:center; padding:56px 20px 48px;}
+    .hero::before{content:""; position:absolute; inset:0; background-image:url('/logo.png'); background-size:320px; background-position:center; background-repeat:no-repeat; opacity:.08;}
+    .slide{animation: slideIn 0.9s ease both;}
+    @@keyframes slideIn{ from{ opacity:0; transform: translateY(25px);} to{ opacity:1; transform: translateY(0);} }
+    .slide2{animation: slideIn 0.9s ease .2s both;}
+    .slide3{animation: slideIn 0.9s ease .4s both;}
+    .hero h2{font-size:36px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; margin:10px 0 8px; position:relative;}
+    .hero p{opacity:.9; max-width:650px; margin:0 auto; line-height:1.6; position:relative;}
+    .hero-btns{margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; position:relative;}
+    .hero-btns a{padding:13px 26px; border-radius:8px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:13px; text-decoration:none;}
+    .hero-btns a:hover{ transform: translateY(-3px) scale(1.03); box-shadow:0 10px 25px rgba(0,0,0,.3); }
+    /* SERVICES */
+    .section{max-width:1000px; margin:0 auto; padding:32px 20px;}
+    .section h3{font-size:18px; letter-spacing:.08em; text-transform:uppercase; color:#0F2A5C; text-align:center; margin:0 0 4px;}
+    .section p.sub{text-align:center; color:#6B7280; font-size:13px; margin:0 0 20px;}
+    .services{display:flex; gap:16px; flex-wrap:wrap; justify-content:center;}
+    .svc{background:white; border:1px solid #E5E7EB; border-radius:14px; padding:22px; width:260px; box-shadow:0 2px 10px rgba(0,0,0,.06); cursor:pointer; position:relative; overflow:hidden;}
+    .svc::after{content:""; position:absolute; left:0; top:0; height:4px; width:0; background:#C9A227; transition: width .4s ease;}
+    .svc:hover{ transform: translateY(-8px) scale(1.02); box-shadow:0 18px 35px rgba(15,42,92,.18); border-color:#0F2A5C; }
+    .svc:hover::after{ width:100%; }
+    .svc h4{font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:#0F2A5C; margin:0 0 8px;}
+    .svc p{color:#6B7280; font-size:13px; line-height:1.5; margin:0 0 10px;}
+    .svc b{color:#0F2A5C;}
+    /* BOOK CARD */
+    .book-card{max-width:620px; margin:0 auto; background:white; padding:28px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.1);}
+    .book-card:hover{ box-shadow:0 15px 40px rgba(15,42,92,.15); }
+    .book-card input,.book-card select,.book-card textarea{width:100%; padding:13px; margin:6px 0; border:1px solid #D1D5DB; border-radius:8px; box-sizing:border-box; font-family:inherit; font-size:14px;}
+    .book-card input:focus,.book-card select:focus,.book-card textarea:focus{outline:none; border-color:#0F2A5C; box-shadow:0 0 0 3px rgba(15,42,92,.15); transform: scale(1.01);}
+    .book-card button{width:100%; padding:14px; background:#0F2A5C; color:white; border:none; border-radius:8px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; font-size:13px;}
+    .book-card button:hover{ background:#1A3A75; transform: translateY(-2px); box-shadow:0 8px 18px rgba(15,42,92,.35); }
+    .book-card button.wa{background:#25D366; margin-top:8px;}
+    .book-card button.wa:hover{ background:#1FB857; box-shadow:0 8px 18px rgba(37,211,102,.4); }
+    .book-card button.mail{background:white; color:#0F2A5C; border:2px solid #0F2A5C; margin-top:8px;}
+    .book-card button.mail:hover{ background:#0F2A5C; color:white; }
+    .footer{background:#0F2A5C; color:white; text-align:center; padding:28px 20px; margin-top:40px;}
+    .footer h3{letter-spacing:.08em; text-transform:uppercase; margin:0 0 8px;}
+    .footer p{opacity:.85; font-size:13px; margin:4px 0;}
+    .float-wa{position:fixed; bottom:20px; right:20px; background:#25D366; color:white; padding:14px 18px; border-radius:50px; text-decoration:none; font-weight:800; font-size:13px; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 4px 15px rgba(0,0,0,.3); z-index:100;}
+    .float-wa:hover{ transform: scale(1.08) rotate(-2deg); background:#1FB857; }
+</style>
+
+<div class="page">
+<div class="topbar">
+    <div class="logo"><img src="/logo.png" /><div><h1>Malcolm City Cleaners</h1><p>The Home Of Cleaning</p></div></div>
+    <div><a href="#book">Book Now</a><a href="#services">Services</a><a href="/admin">Admin</a><a href="/employee" class="gold">Staff</a></div>
+</div>
+
+<div class="offer">First Clean 20% Off &nbsp;|&nbsp; Refer A Friend and &nbsp;|&nbsp; Get a 5% Discount.</div>
+
+<div class="hero">
+    <p class="slide" style="letter-spacing:.15em; text-transform:uppercase; font-size:12px; font-weight:700; color:#C9A227;">Professional Cleaning Services - Kampala, Uganda</p>
+    <h2 class="slide2">Spotless Homes.<br/>Productive Offices.</h2>
+    <p class="slide3">Trusted, trained and reliable cleaning personnel for homes, offices, schools and businesses. Fair prices. Spotless results - every time.</p>
+    <div class="hero-btns slide3">
+        <a href="#book" style="background:#C9A227; color:#0F2A5C;">Book Now</a>
+        <a href="https://wa.me/256759041356?text=Hello%20Malcolm%20City%20Cleaners%2C%20I%20want%20to%20book" target="_blank" style="background:#25D366; color:white;">WhatsApp Us</a></div>
+    <p class="slide3" style="margin-top:16px; font-size:12px; letter-spacing:.08em; text-transform:uppercase;">Ntinda - Kisaasi - Bukoto - Najjera - Naalya - Kyanja</p>
+</div>
+
+<div class="section" id="services">
+    <h3>Our Services</h3><p class="sub">Select a service to book - transparent pricing, no hidden charges</p>
+    <div class="services">
+        <div class="svc" @onclick='()=>SelectService("Home Cleaning")'>
+            <h4>Home Cleaning</h4><p>Houses, apartments, compounds. Regular and deep cleaning by trusted personnel.</p><b>From UGX 80,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book →</p></div>
+        <div class="svc" @onclick='()=>SelectService("Office Cleaning")'>
+            <h4>Office Cleaning</h4><p>Offices, shops, schools. Daily / weekly contracts. Professional and punctual.</p><b>From UGX 150,000 / Month</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book →</p></div>
+        <div class="svc" @onclick='()=>SelectService("Deep Cleaning")'>
+            <h4>Deep Cleaning</h4><p>Sofas, carpets, windows, post-construction. Detailed and thorough.</p><b>From UGX 120,000</b><p style="color:#0F7A4A; font-weight:700; margin-top:8px;">Click To Book →</p></div>
+    </div>
+</div>
+
+<div class="section" id="book">
+    <div class="book-card">
+        <h3 style="text-align:center; color:#0F2A5C;">Book Us Today</h3>
+        <p style="text-align:center; color:#6B7280; font-size:13px;">We offer Spottless Cleaning.</p>
+        @if(booked){
+            <div style="background:#DCFCE7; padding:16px; border-radius:8px; text-align:center;"><b>Booking Received, @bookName</b><br/>We will contact you on @bookPhone shortly.<br/>
+            <a href="@waLink" target="_blank" style="color:#09643b; font-weight:700;">WhatsApp </a><br/>
+            <a href="@mailLink" style="color:#0F2A5C; font-weight:700;">Send By Email →</a></div>
+        } else {
+            <input placeholder="Your Full Name " @bind="name" />
+            <input placeholder="Enter_Number" @bind="phone" />
+            <input placeholder="Enter_email" @bind="email" />
+             <!-- LOCATION - CHOOSE WITH MAP -->
+<label style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; font-weight:700;">Location</label>
+<select @bind="locationArea" style="width:100%; padding:12px; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:8px;">
+    <option value="">-- Select Your Area --</option>
+    <option>Ntinda</option>
+    <option>Kisaasi</option>
+    <option>Bukoto</option>
+    <option>Najjera</option>
+    <option>Naalya</option>
+    <option>Kyanja</option>
+    <option>Kamwokya</option>
+    <option>Kololo</option>
+    <option>Naguru</option>
+    <option>Bugolobi</option>
+    <option>Other Area - Kampala</option>
+</select>
+
+<input placeholder="Enter_location" @bind="locationDetail" />
+ <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button type="button" @onclick="GetMyLocation" style="flex:1; padding:12px; background:#0F2A5C; border:none; border-radius:8px; color:white; font-weight:700; cursor:pointer;">
+        PICK UP
+    </button>
+    <button type="button" @onclick="OpenMap" style="flex:1; padding:12px; background:#EFF6FF; border:1px dashed #0F2A5C; border-radius:8px; color:#0F2A5C; font-weight:700; cursor:pointer;">
+        MAPS
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(gpsStatus))
+{
+    <p style="font-size:13px; color:#059669; font-weight:600; margin-bottom:12px;">@gpsStatus</p>
+}
+@if (!string.IsNullOrWhiteSpace(mapLink))
+{
+    <a href="@mapLink" target="_blank" style="display:block; font-size:13px; color:#0F2A5C; margin-bottom:12px;">View My Pin on Google Maps →</a>
+}
+
+<!-- SERVICE - HIDDEN IN DROPDOWN -->
+<label style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; font-weight:700;">Our Services</label>
+<select @bind="service" style="width:100%; padding:12px; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:12px;">
+    <option value="">-- Select Service --</option>
+    <option>Home Cleaning - UGX 80,000</option>
+    <option>Office Cleaning - UGX 150,000</option>
+    <option>Deep Cleaning - UGX 200,000</option>
+    <option>Carpet Cleaning - UGX 120,000</option>
+    <option>Compound Cleaning - UGX 100,000</option>
+    <option>Move-In / Move-Out Cleaning - UGX 250,000</option>
+    <option>Post-Construction Cleaning - UGX 300,000</option>
+</select>
+            <textarea placeholder="Enter_text" rows="3" @bind="notes"></textarea>
+            <button @onclick="SubmitBooking">Book Now</button>
+            <button class="wa" @onclick="OpenWhatsApp">WhatsApp</button>
+            <button class="mail" @onclick="OpenEmail"> Email</button>
+        }
+    </div>
+</div>
+
+<div class="footer">
+    <h3>Malcolm City Cleaners</h3>
+    <p>0759041356 &nbsp;|&nbsp; Adventuremujuni@gmail.com &nbsp;|&nbsp; Kampala, Uganda</p>
+    <p>Ntinda • Kisaasi • Bukoto • Najjera • Naalya • Kyanja • Kamwokya • Kololo</p>
+    <p style="font-size:11px; opacity:.6; letter-spacing:.08em; text-transform:uppercase;">© @DateTime.Now.Year MalcolmTech - All Rights Reserved</p>
+</div>
+</div>
+<a class="float-wa" href="https://wa.me/256759041356?text=Hello%20Malcolm%20City%20Cleaners%2C%20I%20want%20to%20book" target="_blank">WhatsApp Us</a>
+
+@code {
+    string gpsStatus = "";
+string mapLink = "";
+double? latitude;
+double? longitude;
+
+public class GpsResult { public double lat { get; set; } public double lng { get; set; } }
+    string name="", phone="", email="", location="", locationArea="", locationDetail="", service="Home Cleaning", notes="";
+    DateTime date = DateTime.Today;
+    bool booked = false;
+    string bookName="", bookPhone="", waLink="", mailLink="";
+    void OpenMap()
+{
+    var query = string.IsNullOrWhiteSpace(locationArea) ? "Kampala, Uganda" : $"{locationArea}, Kampala, Uganda";
+    if (!string.IsNullOrWhiteSpace(locationDetail)) query = $"{locationDetail}, {query}";
+    Nav.NavigateTo($"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}", true);
+}
+
+    void SelectService(string s){ service = s; Nav.NavigateTo("/#book"); }
+
+    async Task GetMyLocation()
+    {
+        gpsStatus = "Getting your location...";
+        try
+        {
+            var result = await JS.InvokeAsync<GpsResult>("eval",
+                "new Promise((resolve, reject) => { if (!navigator.geolocation) { reject('Geolocation is not supported by this browser.'); return; } navigator.geolocation.getCurrentPosition(position => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }), error => reject(error.message)); })");
+            latitude = result.lat;
+            longitude = result.lng;
+            var coordinates = $"{result.lat}, {result.lng}";
+            mapLink = $"https://www.google.com/maps?q={Uri.EscapeDataString(coordinates)}";
+            locationDetail = string.IsNullOrWhiteSpace(locationDetail)
+                ? coordinates
+                : $"{locationDetail} (GPS: {coordinates})";
+            gpsStatus = "Location captured successfully.";
+        }
+        catch (Exception ex)
+        {
+            gpsStatus = $"Unable to get your location: {ex.Message}";
+        }
+    }
+
+    void SubmitBooking()
+    {
+        location = $"{locationArea} - {locationDetail}".Trim();
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(phone)) return;
+        location = string.Join(", ", new[] { locationArea, locationDetail }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        var b = new BookingRequest { Name=name, Phone=phone, Location=location, Service=service, Date=date, Notes=notes };
+        BookingService.Add(b);
+        bookName = name; bookPhone = phone;
+         var msg = $"Hello Malcolm City Cleaners, I want to book: {service} on {date:dd/MM/yyyy} at {location}. Map: {mapLink} Name: {name}, Phone: {phone}, Email: {email}. Notes: {notes}";
+        var subject = Uri.EscapeDataString($"New Booking - {service} - {name}");
+        var body = Uri.EscapeDataString($"Name: {name}\nPhone: {phone}\nEmail: {email}\nLocation: {location}\nService: {service}\nDate: {date:dd/MM/yyyy}\nNotes: {notes}\n\nPlease confirm this booking.");
+        Nav.NavigateTo($"mailto:Adventuremujuni@gmail.com?subject={subject}&body={body}", true);
+   
+    }
+    void OpenWhatsApp(){
+        var msg = $"Hello Malcolm City Cleaners, I want to book {service} on {date:dd/MM/yyyy} at {location}. Name: {name}, Phone: {phone}";
+        Nav.NavigateTo($"https://wa.me/256759041356?text={Uri.EscapeDataString(msg)}", true);
+    }
+    void OpenEmail(){
+        var subject = Uri.EscapeDataString($"New Booking - {service} - {name}");
+        var body = Uri.EscapeDataString($"Name: {name}\nPhone: {phone}\nEmail: {email}\nLocation: {location}\nService: {service}\nDate: {date:dd/MM/yyyy}\nNotes: {notes}");
+         Nav.NavigateTo($"mailto:Adventuremujuni@gmail.com?subject={subject}&body={body}", true);
+}
+}

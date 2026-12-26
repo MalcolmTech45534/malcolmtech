@@ -1,0 +1,192 @@
+ @page "/cashier-dashboard"
+@rendermode InteractiveServer
+@using ShineCityCleaners.Data
+@using ShineCityCleaners.Models
+@using ShineCityCleaners.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject BookingService BookingService
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<style>
+    *{ transition: all 0.3s ease; }
+    .dash{font-family:'Segoe UI',Arial,sans-serif; background:#EEF2F7; min-height:100vh; padding:0; color:#1F2937; font-size:14px;}
+    .header{background:#0F2A5C; color:white; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 15px rgba(0,0,0,.15);}
+    .header img{width:52px; height:52px; border-radius:50%; background:white; object-fit:contain; transition: transform .4s ease;}
+    .header img:hover{ transform: scale(1.1) rotate(3deg); }
+    .header h1{font-size:20px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin:0;}
+    .header p{font-size:12px; opacity:.8; margin:2px 0 0; letter-spacing:.05em; text-transform:uppercase;}
+    .header button{background:#C9A227; color:#0F2A5C; border:none; padding:9px 18px; border-radius:6px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; font-size:12px; cursor:pointer;}
+    .header button:hover{ background:#E5C04A; transform: translateY(-2px); box-shadow:0 6px 14px rgba(201,162,39,.4); }
+    .wrap{padding:22px 28px;}
+    .subtitle{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#6B7280; font-weight:600; margin-bottom:14px;}
+    .welcome{background:white; border-left:4px solid #C9A227; padding:14px 18px; border-radius:8px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06);}
+    .welcome b{color:#0F2A5C; text-transform:uppercase; letter-spacing:.04em;}
+    details{background:white; border:1px solid #E5E7EB; border-radius:10px; margin-bottom:12px; overflow:hidden;}
+    details:hover{ box-shadow:0 6px 18px rgba(15,42,92,.12); transform: translateY(-1px); }
+    summary{padding:16px 20px; cursor:pointer; font-weight:700; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#0F2A5C; list-style:none; display:flex; justify-content:space-between; align-items:center; border-left:4px solid #C9A227;}
+    summary:hover{ background:#F8FAFC; }
+    summary::-webkit-details-marker{display:none;}
+    summary span{font-size:11px; color:#9CA3AF; font-weight:500; letter-spacing:0; text-transform:none;}
+    .body{padding:0 20px 20px;}
+    input,select{padding:10px 12px; margin:4px; border:1px solid #D1D5DB; border-radius:6px; width:210px; font-family:inherit; font-size:13px;}
+    input:focus,select:focus{outline:none; border-color:#0F2A5C; box-shadow:0 0 0 3px rgba(15,42,92,.12); transform: scale(1.01);}
+    button.btn{padding:10px 16px; background:#0F2A5C; color:white; border:none; border-radius:6px; cursor:pointer; margin:4px; font-weight:600; font-size:12px; letter-spacing:.05em; text-transform:uppercase;}
+    button.btn:hover{ background:#1A3A75; transform: translateY(-2px); box-shadow:0 6px 14px rgba(15,42,92,.3); }
+    button.btn:active{ transform: scale(.97); }
+    button.green{background:#0F7A4A;} button.gold{background:#C9A227; color:#0F2A5C;}
+    table.excel{width:100%; border-collapse:collapse; font-size:13px;}
+    table.excel th{background:#0F2A5C; color:white; padding:10px 12px; text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; border:1px solid #0F2A5C;}
+    table.excel td{padding:9px 12px; border:1px solid #D1D5DB; background:white;}
+    table.excel tr:nth-child(even) td{background:#F3F4F6;}
+    table.excel tr:hover td{background:#FEF3C7;}
+    .welcome-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: #0F2A5C;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    font-size: 16px;
+    animation: slideIn 0.4s ease, fadeOut 0.5s ease 3.5s forwards;
+}
+.welcome-toast span {
+    font-size: 13px;
+    opacity: 0.85;
+}
+@@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+@@keyframes fadeOut {
+    to { opacity: 0; transform: translateX(100%); }
+}
+    @@media print{ .no-print{display:none !important;} }
+
+</style>
+
+<div class="dash">
+<div class="header no-print">
+    <div style="display:flex; gap:14px; align-items:center;"><img src="/logo.png" /><div><h1>Malcolm City Cleaners</h1><p>Cashier Portal</p></div></div>
+    <div style="text-align:right;"><p style="margin:0; font-size:12px;">Signed in as: <b>@DisplayName.ToUpper()</b></p><p style="margin:2px 0 8px; font-size:11px; opacity:.7;"> @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p><button @onclick='()=>Nav.NavigateTo("/employee")'>SIGN OUT</button></div>
+</div>
+
+<div class="wrap">
+<p class="subtitle no-print">Receive Orders - Assign Personnel - Client Records - Receipts</p>
+
+ @if (showWelcome)
+{
+    <div class="welcome-toast">
+        👋 Welcome back, <b>@DisplayName</b><br/>
+        <span>Ready to receive orders today</span>
+    </div>
+}
+
+<details open>
+    <summary>Receive New Order <span>Click to expand</span></summary>
+    <div class="body">
+        <input placeholder="Client Name" @bind="cName" />
+        <input placeholder="Telephone" @bind="cPhone" />
+        <input placeholder="Location" @bind="cLocation" />
+        <input placeholder="Service Required" @bind="cService" />
+        <input type="number" placeholder="Amount (UGX)" @bind="cAmount" />
+        <select @bind="cPay"><option>Cash</option><option>Merchant Pay</option></select>
+        <select @bind="cCleaner"><option value="">Select_Attendant</option>@foreach(var s in staff.Where(x=>x.Role=="Cleaner"||x.Role=="Employee")){<option>@s.Name</option>}</select>
+        <button class="btn green" @onclick="AddOrder">Receive Order</button>
+    </div>
+</details>
+
+<details>
+    <summary>Online Booking Requests (@BookingService.Bookings.Count) <span>Click to expand</span></summary>
+    <div class="body">
+        @foreach(var b in BookingService.Bookings){<p><b>@b.Name.ToUpper()</b> - @b.Phone - @b.Location - @b.Service - @b.Date.ToString("dd/MM/yyyy") - @b.Notes
+        <select @onchange="e=>AssignBooking(b, e.Value?.ToString())"><option value="">Assign Cleaner</option>@foreach(var s in staff.Where(x=>x.Role=="Cleaner"||x.Role=="Employee")){<option>@s.Name</option>}</select></p>}
+        @if(BookingService.Bookings.Count==0){<p>No online booking requests.</p>}
+    </div>
+</details>
+
+<details>
+    <summary>Assign Personnel And Orders (@orders.Count) <span>Click to expand</span></summary>
+    <div class="body"><table class="excel"><tr><th>Client</th><th>Service</th><th>Amount</th><th>Payment Method</th><th>Assigned Cleaner</th><th>Status</th><th class="no-print">Action</th></tr>
+    @foreach(var o in orders){<tr><td>@o.Customer<br><small>@o.Phone</small></td><td>@o.Service</td><td>UGX @o.Amount.ToString("N0")</td><td>@o.Pay.ToUpper()</td>
+    <td><select @bind="o.Cleaner"><option value="">Unassigned</option>@foreach(var s in staff.Where(x=>x.Role=="Cleaner"||x.Role=="Employee")){<option>@s.Name</option>}</select></td>
+    <td>@o.Status.ToUpper()</td><td class="no-print"><button class="btn green" @onclick="()=>MarkPaid(o)">Mark Completed</button> <button class="btn gold" @onclick="()=>Print(o)">Receipt</button></td></tr>}</table></div>
+</details>
+
+<details>
+    <summary>Client Records And Report <span>Click to expand</span></summary>
+    <div class="body"><table class="excel"><tr><th>Client Name</th><th>Telephone</th><th>Total Orders</th><th>Completed</th><th>Outstanding</th></tr>
+    @foreach(var g in orders.GroupBy(o=>o.Phone)){<tr><td>@g.First().Customer.ToUpper()</td><td>@g.Key</td><td>@g.Count()</td><td>@g.Count(x=>x.Status=="Paid")</td><td>@g.Count(x=>x.Status!="Paid")</td></tr>}</table>
+    @if(orders.Count==0){<p>No client records available.</p>}</div>
+</details>
+
+@if(receipt!=null){<div style="background:white; padding:22px; border-radius:10px; max-width:380px; margin:20px auto; text-align:center; border:1px solid #E5E7EB;">
+    <img src="/logo.png" style="width:60px; height:60px; object-fit:contain;" />
+    <h2 style="text-transform:uppercase; letter-spacing:.08em; color:#0F2A5C; margin:6px 0 0;">Malcolm City Cleaners</h2><p style="font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#6B7280;">Official Receipt</p><hr/>
+    <p style="text-align:left; font-size:14px;">Receipt No: <b>#@receipt.Id</b><br/>Date: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")<br/>Client: @receipt.Customer<br/>Service: @receipt.Service<br/>Assigned Personnel: @receipt.Cleaner<br/>Payment Method: @receipt.Pay<br/>Received By: @DisplayName (Cashier)</p>
+    <h3>Total Amount: UGX @receipt.Amount.ToString("N0")</h3><p style="font-size:12px;">Thank you for choosing Malcolm City Cleaners.</p>
+    <button class="btn no-print" @onclick="DoPrint">Print Receipt</button><button class="btn no-print" style="background:#B91C1C;" @onclick="()=>receipt=null">Close</button></div>}
+</div></div>
+
+@code {
+    bool showWelcome = true;
+
+    [SupplyParameterFromQuery(Name = "name")]
+    public string? NameParam { get; set; }
+    string DisplayName => string.IsNullOrWhiteSpace(NameParam) ? "Cashier" : NameParam;
+
+    List<Staff> staff = new();
+    List<Order> orders = new();
+    Order? receipt;
+    string cName = "";
+    string cPhone = "";
+    string cLocation = "";
+    string cService = "";
+    string cPay = "Cash";
+    string cCleaner = "";
+    decimal cAmount;
+    int nextId = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        staff = await db.Staffs.ToListAsync();
+        _ = HideWelcomeAsync();
+    }
+
+    private async Task HideWelcomeAsync()
+    {
+        await Task.Delay(4000);
+        showWelcome = false;
+        await InvokeAsync(StateHasChanged);
+    }
+    void AddOrder()
+    {
+        if (string.IsNullOrWhiteSpace(cName)) return;
+        orders.Add(new Order { Id = nextId++, Customer = cName, Phone = cPhone, Service = cService, Amount = cAmount, Pay = cPay, Cleaner = cCleaner, Status = "Pending" });
+        cName = ""; cPhone = ""; cLocation = ""; cService = ""; cAmount = 0;
+    }
+    void AssignBooking(BookingRequest b, string? cleaner)
+    {
+        if (!string.IsNullOrEmpty(cleaner)) orders.Add(new Order { Id = nextId++, Customer = b.Name, Phone = b.Phone, Service = b.Service, Amount = 0, Pay = "Cash", Cleaner = cleaner, Status = "Pending" });
+    }
+    void MarkPaid(Order o) { o.Status = "Paid"; }
+    void Print(Order o) { receipt = o; }
+    async Task DoPrint() { await JS.InvokeVoidAsync("window.print"); }
+
+    class Order
+    {
+        public int Id { get; set; }
+        public string Customer { get; set; } = "";
+        public string Phone { get; set; } = "";
+        public string Service { get; set; } = "";
+        public decimal Amount { get; set; }
+        public string Pay { get; set; } = "Cash";
+        public string Cleaner { get; set; } = "";
+        public string Status { get; set; } = "Pending";
+    }
+}
