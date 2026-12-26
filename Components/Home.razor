@@ -64,6 +64,70 @@
     .float-wa{position:fixed; bottom:20px; right:20px; background:#25D366; color:white; padding:14px 18px; border-radius:50px; text-decoration:none; font-weight:800; font-size:13px; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 4px 15px rgba(0,0,0,.3); z-index:100;}
     .float-wa:hover{ transform: scale(1.08) rotate(-2deg); background:#1FB857; }
 </style>
+<style>
+    * { box-sizing: border-box; max-width: 100%; }
+    body, html { overflow-x: hidden; margin: 0; padding: 0; }
+
+    @@media (max-width: 768px) {
+        /* HEADER - stack it */
+        header, .header, .navbar, .topbar {
+            flex-wrap: wrap !important;
+            padding: 10px !important;
+            height: auto !important;
+            gap: 8px !important;
+        }
+        header h1, .logo-text {
+            font-size: 18px !important;
+            line-height: 1.2 !important;
+        }
+        header nav, .nav-links {
+            width: 100% !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            font-size: 12px !important;
+            gap: 6px !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+        }
+        header nav a, .nav-links a { padding: 6px 8px !important; }
+
+        /* HERO - make text fit phone */
+        h1, .hero-title {
+            font-size: 36px !important;
+            line-height: 1.1 !important;
+            text-align: center !important;
+            word-break: break-word !important;
+        }
+        h2 { font-size: 24px !important; text-align: center !important; }
+        p { font-size: 15px !important; line-height: 1.5 !important; text-align: center !important; }
+
+        /* BUTTONS - full width, stacked */
+        .hero-buttons, .buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+            width: 100% !important;
+            padding: 0 16px !important;
+        }
+        .hero-buttons button, .hero-buttons a, button {
+            width: 100% !important;
+            padding: 14px !important;
+            font-size: 15px !important;
+        }
+
+        /* SECTIONS - no side overflow */
+        section, div { padding-left: 12px !important; padding-right: 12px !important; }
+        img { max-width: 100% !important; height: auto !important; }
+
+        /* WHATSAPP FLOAT - don't cover content */
+        .whatsapp-float, a[href*="wa.me"] {
+            bottom: 16px !important;
+            right: 16px !important;
+            font-size: 13px !important;
+            padding: 10px 14px !important;
+        }
+    }
+</style>
 
 <div class="page">
 <div class="topbar">
@@ -166,8 +230,8 @@
 <div class="footer">
     <h3>Malcolm City Cleaners</h3>
     <p>0759041356 &nbsp;|&nbsp; Adventuremujuni@gmail.com &nbsp;|&nbsp; Kampala, Uganda</p>
-    <p>Ntinda • Kisaasi • Bukoto • Najjera • Naalya • Kyanja • Kamwokya • Kololo</p>
-    <p style="font-size:11px; opacity:.6; letter-spacing:.08em; text-transform:uppercase;">© @DateTime.Now.Year MalcolmTech - All Rights Reserved</p>
+    <p>Ntinda ï¿½ Kisaasi ï¿½ Bukoto ï¿½ Najjera ï¿½ Naalya ï¿½ Kyanja ï¿½ Kamwokya ï¿½ Kololo</p>
+    <p style="font-size:11px; opacity:.6; letter-spacing:.08em; text-transform:uppercase;">ï¿½ @DateTime.Now.Year MalcolmTech - All Rights Reserved</p>
 </div>
 </div>
 <a class="float-wa" href="https://wa.me/256759041356?text=Hello%20Malcolm%20City%20Cleaners%2C%20I%20want%20to%20book" target="_blank">WhatsApp Us</a>

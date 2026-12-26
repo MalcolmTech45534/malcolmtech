@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MalcolmCityCleaners")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+84ba64213414853027643f7757552dddd69f1e06")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c54d458c474a83ba8d1a800c567300d271d17db0")]
 [assembly: System.Reflection.AssemblyProductAttribute("MalcolmCityCleaners")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MalcolmCityCleaners")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
